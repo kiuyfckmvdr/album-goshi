@@ -30,7 +30,7 @@
       position: relative;
     }
 
-    /* --- صفحه ورودی (ورژن مخصوص موبایل و کامپیوتر) --- */
+    /* --- صفحه ورودی --- */
     #welcome-screen {
       position: fixed;
       top: 0;
@@ -92,32 +92,35 @@
       transform: scale(0.98);
     }
 
-    /* --- بنرهای کناری (مخصوص نمایشگرهای بزرگ) --- */
+    /* --- بنرهای کناری اصلاح‌شده برای کامپیوتر --- */
     .side-banner {
       position: fixed;
       top: 50%;
       transform: translateY(-50%);
-      width: 240px;
-      height: 80vh;
+      width: 180px;
+      height: 75vh;
       object-fit: cover;
-      border-radius: 16px;
+      border-radius: 12px;
       border: 1px solid var(--card-border);
       box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
-      z-index: 5;
+      z-index: 1;
       pointer-events: none;
     }
 
-    .side-banner.left { left: 20px; }
-    .side-banner.right { right: 20px; }
+    .side-banner.left { left: 15px; }
+    .side-banner.right { right: 15px; }
 
-    @media (max-width: 1300px) {
-      .side-banner { display: none; }
+    /* مخفی شدن بنرها در موبایل و تبلت برای جلوگیری از تداخل */
+    @media (max-width: 1024px) {
+      .side-banner {
+        display: none !important;
+      }
     }
 
     /* --- بخش کلکسیون (هماهنگ با موبایل و دسکتاپ) --- */
     #collection-screen {
       width: 100%;
-      max-width: 900px;
+      max-width: 850px;
       margin: 0 auto;
       padding: 20px 15px 40px 15px;
       display: none;
@@ -139,7 +142,6 @@
       text-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
     }
 
-    /* چیدمان هوشمند: ۱ ستونه در موبایل، ۲ یا ۳ ستونه در دسکتاپ */
     .grid-container {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -263,8 +265,8 @@
   </div>
 
   <!-- ۲. عکس‌های بنر سمت چپ و راست (در دسکتاپ نمایش داده می‌شوند) -->
-  <img src="ChatGPT Image Aug 9, 2026, 12_08_20 AM.png" alt="Left Side Banner" class="side-banner left">
-  <img src="ChatGPT Image Aug 9, 2026, 12_07_40 AM.png" alt="Right Side Banner" class="side-banner right">
+  <img src="left-banner.png" alt="Left Side Banner" class="side-banner left">
+  <img src="right-banner.png" alt="Right Side Banner" class="side-banner right">
 
   <!-- ۳. صفحه آلبوم/کلکسیون -->
   <div id="collection-screen">
