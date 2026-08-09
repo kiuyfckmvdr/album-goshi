@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TM - The Album Collection</title>
+  <style>
+    :root {
+      --bg-color: #050505;
+      --card-bg: rgba(18, 18, 18, 0.85);
+      --card-border: rgba(255, 215, 0, 0.25);
+      --accent-gold: #d4af37;
+      --gold-glow: 0 0 15px rgba(212, 175, 55, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: #ffffff;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* --- صفحه ورودی (ورژن مخصوص موبایل و کامپیوتر) --- */
+    #welcome-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background: #000 url('بکگراند.png') center/cover no-repeat;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 100;
+      transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s ease;
+      padding: 20px 20px 50px 20px;
+    }
+
+    #welcome-screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 1;
+    }
+
+    .menu-container {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      padding: 14px 20px;
+      background: rgba(10, 10, 10, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      text-align: center;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .menu-btn:active, .menu-btn:hover {
+      background: rgba(212, 175, 55, 0.25);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+      transform: scale(0.98);
+    }
+
+    /* --- بنرهای کناری (مخصوص نمایشگرهای بزرگ) --- */
+    .side-banner {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 240px;
+      height: 80vh;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .side-banner.left { left: 20px; }
+    .side-banner.right { right: 20px; }
+
+    @media (max-width: 1300px) {
+      .side-banner { display: none; }
+    }
+
+    /* --- بخش کلکسیون (هماهنگ با موبایل و دسکتاپ) --- */
+    #collection-screen {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 15px 40px 15px;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      position: relative;
+      z-index: 10;
+    }
+
+    .collection-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .collection-header h1 {
+      color: var(--accent-gold);
+      font-size: 1.5rem;
+      letter-spacing: 2px;
+      text-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+    }
+
+    /* چیدمان هوشمند: ۱ ستونه در موبایل، ۲ یا ۳ ستونه در دسکتاپ */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .track-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .track-card:hover {
+      border-color: var(--accent-gold);
+      box-shadow: var(--gold-glow);
+    }
+
+    .track-cover {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .track-details {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .track-title {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      font-size: 0.8rem;
+      color: #aaa;
+    }
+
+    audio {
+      width: 100%;
+      height: 32px;
+      margin-top: 2px;
+      filter: invert(90%) hue-rotate(180deg);
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px;
+      margin-top: 2px;
+      background: transparent;
+      color: var(--accent-gold);
+      border: 1px solid var(--accent-gold);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .download-btn:active, .download-btn:hover {
+      background: var(--accent-gold);
+      color: #000;
+      box-shadow: 0 0 12px var(--accent-gold);
+    }
+
+    .channel-section {
+      text-align: center;
+      margin-top: 35px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .channel-btn {
+      display: inline-block;
+      padding: 12px 28px;
+      background: linear-gradient(45deg, #0088cc, #00aaff);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: bold;
+      text-decoration: none;
+      border-radius: 30px;
+      box-shadow: 0 0 20px rgba(0, 136, 204, 0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .channel-btn:active, .channel-btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 30px rgba(0, 136, 204, 0.7);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ۱. صفحه ورودی -->
+  <div id="welcome-screen">
+    <div class="menu-container">
+      <button class="menu-btn" onclick="enterCollection()">► 𝚜𝚝𝚊𝚛𝚝</button>
+      <a href="https://t.me/kiarash1792" target="_blank" class="menu-btn">𝚌𝚛𝚎𝚊𝚝𝚘𝚛</a>
+      <button class="menu-btn" onclick="exitPage()">𝘦𝘹𝘪𝘵</button>
+    </div>
+  </div>
+
+  <!-- ۲. عکس‌های بنر سمت چپ و راست (در دسکتاپ نمایش داده می‌شوند) -->
+  <img src="ChatGPT Image Aug 9, 2026, 12_08_20 AM.png" alt="Left Side Banner" class="side-banner left">
+  <img src="ChatGPT Image Aug 9, 2026, 12_07_40 AM.png" alt="Right Side Banner" class="side-banner right">
+
+  <!-- ۳. صفحه آلبوم/کلکسیون -->
+  <div id="collection-screen">
+    <div class="collection-header">
+      <h1>◆ ＴＨＥ ＡＬＢＵＭ ◆</h1>
+    </div>
+
+    <div class="grid-container">
+      
+      <!-- آهنگ ۱ -->
+      <div class="track-card">
+        <img src="Hossein-Tiem-Pistol.jpg" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">𝚙𝚒𝚜𝚝𝚘𝚕</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.anarmusic.com/music/1405/03/13/Hossein%20Tiem%20-%20Pistol.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.anarmusic.com/music/1405/03/13/Hossein%20Tiem%20-%20Pistol.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۲ -->
+      <div class="track-card">
+        <img src="دانلود-آهنگ-حسین-تی-ام-واسه-من-خیلی-سخته-انگار-یه-چی-شده-اینا-نمیگم-بهم.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">Kheyli Sakhte</div>
+          <div class="track-artist">Tiem</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/28/terend/Tiem%20-%20Kheyli%20Sakhte.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/28/terend/Tiem%20-%20Kheyli%20Sakhte.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۳ -->
+      <div class="track-card">
+        <img src="Hosein-Tiem-JOHN-CENA.jpg" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ｊｏｈｎ ｃｅｎａ</div>
+          <div class="track-artist">حسین تی ام و علی وکیلی</div>
+          <audio controls>
+            <source src="https://dl.solahang.ir/Music/1405/05/T/320/Ali%20Vakili%20%26%20Tiem%20-%20John%20Cena%20%28320%29.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.solahang.ir/Music/1405/05/T/320/Ali%20Vakili%20%26%20Tiem%20-%20John%20Cena%20%28320%29.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۴ -->
+      <div class="track-card">
+        <img src="Hossein-Tiem-Business.jpg" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ʙᴜꜱɪɴᴇꜱꜱ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.anarmusic.com/music/1405/03/19/Hossein%20Tiem%20-%20Business.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.anarmusic.com/music/1405/03/19/Hossein%20Tiem%20-%20Business.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۵ -->
+      <div class="track-card">
+        <img src="حسام-تی-ام-و-حسین-تی-ام-وست-ساید.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᵂᵉˢᵗ ˢⁱᵈᵉ</div>
+          <div class="track-artist">حسین تی ام و حسام تی ام</div>
+          <audio controls>
+            <source src="https://dl.horadi.com/engine?name=West%20Side%20-HesamTiem%20x%20Tiem&file=https://dl.horadi.com/Dream/Context/Music/Bit/da76150fa965db64a3e0ac8aae0e3d91i.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.horadi.com/engine?name=West%20Side%20-HesamTiem%20x%20Tiem&file=https://dl.horadi.com/Dream/Context/Music/Bit/da76150fa965db64a3e0ac8aae0e3d91i.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۶ -->
+      <div class="track-card">
+        <img src="حسین-تی-ام-و-شایان-یو-تقصیر-منه.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">𝚃𝚊𝚐𝚑𝚜𝚒𝚛𝚎 𝙼𝚊𝚗𝚎</div>
+          <div class="track-artist">حسین تی ام و شایان یو</div>
+          <audio controls>
+            <source src="https://dl.horadi.com/engine?name=Taghsire%20Mane-Tiem%20x%20Shayan%20Yo&file=https://dl.horadi.com/Dream/Context/Music/Bit/6c400fe8bad79bcebaa91a416f46bc84i.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.horadi.com/engine?name=Taghsire%20Mane-Tiem%20x%20Shayan%20Yo&file=https://dl.horadi.com/Dream/Context/Music/Bit/6c400fe8bad79bcebaa91a416f46bc84i.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۷ -->
+      <div class="track-card">
+        <img src="حالم خوب نیست مامان تی ام.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᴴᵃˡᵃᵐ ᴷʰᵒᵒᵇ ᴺⁱˢᵗ ᴹᵃᵐᵃⁿ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://cdn.tarafdari.com/tarafdari-static-files/ts21.tarafdari.com/contents/user739775/content-sound/halam_khoob_nist_maman_-_tiem.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://cdn.tarafdari.com/tarafdari-static-files/ts21.tarafdari.com/contents/user739775/content-sound/halam_khoob_nist_maman_-_tiem.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۸ -->
+      <div class="track-card">
+        <img src="دانلود-آهنگ-حسین-تی-ام-جی-تی-ای-6.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ｇｔａ６</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/28/6/Hossein%20Tiem%20-%20GTA6.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/28/6/Hossein%20Tiem%20-%20GTA6.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۹ -->
+      <div class="track-card">
+        <img src="دانلود-آهنگ-حسین-تی-ام-آلبرت-انیشتین.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᴀʟʙᴇʀᴛ ᴇɪɴꜱᴛᴇɪɴ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/14-08/Tiem%20-%20Albert%20Einstein.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/14-08/Tiem%20-%20Albert%20Einstein.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۱۰ -->
+      <div class="track-card">
+        <img src="دانلود-اهنگ-حسین-تی-ام-اقاقیا.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᴀɢʜᴀɢʜɪᴀ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/NEWS/Tiem%20-%20Aghaghia%20(320).mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/NEWS/Tiem%20-%20Aghaghia%20(320).mp3" download class="download-btn">📥 دانلود آهنگ فعلا غیرفعال</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۱۱ -->
+      <div class="track-card">
+        <img src="دانلود-آهنگ-حسین-تی-ام-تلسکوپ.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᴛᴇʟᴇꜱᴄᴏᴘᴇ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/07-16/Hossein%20Tiem%20-%20Telescope.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/07-16/Hossein%20Tiem%20-%20Telescope.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۱۲ -->
+      <div class="track-card">
+        <img src="دانلود-آهنگ-حسام-تی-ام-و-حسین-تی-ام-تیونینگ.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">𝘛𝘶𝘯𝘪𝘯𝘨</div>
+          <div class="track-artist">حسین تی ام و حسام تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/1403-15/14/Hossein%20Tiem%20_%20HesamTiem%20-%20Tuning.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/1403-15/14/Hossein%20Tiem%20_%20HesamTiem%20-%20Tuning.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۱۳ -->
+      <div class="track-card">
+        <img src="Tiem-Mahvare.jpg" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᴍᴀʜᴠᴀʀᴇ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.anarmusic.com/music/1403/10/23/Tiem%20-%20Mahvare.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.anarmusic.com/music/1403/10/23/Tiem%20-%20Mahvare.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۱۴ -->
+      <div class="track-card">
+        <img src="دانلود-آهنگ-حسین-تی-ام-آزمایشگاه.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᴀᴢᴍᴀʏᴇꜱʜɢᴀʜ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/1403-13/Tiem%20-%20Azmayeshgah.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/1403-13/Tiem%20-%20Azmayeshgah.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۱۵ -->
+      <div class="track-card">
+        <img src="تی-ام-و-سپهر-خلسه-نمیبینمت.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ɴᴇᴍɪʙɪɴᴀᴍᴇᴛ</div>
+          <div class="track-artist">حسین تی ام و سپهر خلسه</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/m/jadid/Tiem%20_%20Sepehr%20Khalse%20-%20Nemibinamet%20_320_.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/m/jadid/Tiem%20_%20Sepehr%20Khalse%20-%20Nemibinamet%20_320_.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۱۶ -->
+      <div class="track-card">
+        <img src="دانلود-آهنگ-حسین-تی-ام-و-پرهام-تی-مانستر.webp" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᴛᴍᴏɴꜱᴛᴇʀ</div>
+          <div class="track-artist">حسین تی ام و پرهام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/1404/04/08.%20Parhum%20_%20Tiem%20-%20TMONSTER.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/1404/04/08.%20Parhum%20_%20Tiem%20-%20TMONSTER.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۱۷ -->
+      <div class="track-card">
+        <img src="Tiem-Toofan.jpg" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">Toofan</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/1403-15/NEWSS2/Tiem%20-%20Toofan.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/1403-15/NEWSS2/Tiem%20-%20Toofan.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۱۸ -->
+      <div class="track-card">
+        <img src="atosa.png" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᴀᴛᴏᴜꜱᴀ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/1403-15/NEWSS2/Tiem%20-%20Atousa.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/1403-15/NEWSS2/Tiem%20-%20Atousa.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۱۹ -->
+      <div class="track-card">
+        <img src="colonel.jpg" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᴄᴏʟᴏɴᴇʟ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/1403-15/NEWSS2/Tiem%20-%20Colonel.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/1403-15/NEWSS2/Tiem%20-%20Colonel.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۲۰ -->
+      <div class="track-card">
+        <img src="Gemini_Generated_Image_lmwhknlmwhknlmwh.png" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᴘᴇᴛʀᴏꜱ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/1403-15/NEWSS2/Tiem%20-%20Petros.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/1403-15/NEWSS2/Tiem%20-%20Petros.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۲۱ -->
+      <div class="track-card">
+        <img src="Gemini_Generated_Image_epberlepberlepbe.png" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ʜᴀᴋᴇᴍ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/NEWMUSIC/Tiem%20-%20Hakem.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/NEWMUSIC/Tiem%20-%20Hakem.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+      <!-- آهنگ ۲۲ -->
+      <div class="track-card">
+        <img src="Gemini_Generated_Image_smsfrasmsfrasmsf.png" alt="کاور" class="track-cover">
+        <div class="track-details">
+          <div class="track-title">ᴛʀᴀᴘꜱᴛᴀʀ</div>
+          <div class="track-artist">حسین تی ام</div>
+          <audio controls>
+            <source src="https://dl.beatmastering.ir/MUSIC/1403-15/NEWSS2/Tiem%20_%20Owensia%20_%20Fvrniv%20-%20Trapstar.mp3" type="audio/mpeg">
+          </audio>
+          <a href="https://dl.beatmastering.ir/MUSIC/1403-15/NEWSS2/Tiem%20_%20Owensia%20_%20Fvrniv%20-%20Trapstar.mp3" download class="download-btn">📥 دانلود آهنگ</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- دکمه کانال تلگرام -->
+    <div class="channel-section">
+      <a href="https://t.me/+n11qjxnKx2IxYjIx" target="_blank" class="channel-btn">📢 ᴛᴇʟᴇɢʀᴀᴍ ᴄʜᴀɴɴᴇʟ</a>
+    </div>
+  </div>
+
+  <script>
+    function enterCollection() {
+      const welcomeScreen = document.getElementById('welcome-screen');
+      const collectionScreen = document.getElementById('collection-screen');
+
+      welcomeScreen.style.transform = 'translateY(-100%)';
+      welcomeScreen.style.opacity = '0';
+      
+      setTimeout(() => {
+        welcomeScreen.style.display = 'none';
+        collectionScreen.style.display = 'block';
+        setTimeout(() => {
+          collectionScreen.style.opacity = '1';
+        }, 50);
+      }, 800);
+    }
+
+    function exitPage() {
+      if (confirm('آیا می‌خواهید از صفحه خارج شوید؟')) {
+        window.close();
+        window.location.href = "about:blank";
+      }
+    }
+  </script>
+</body>
+</html>
